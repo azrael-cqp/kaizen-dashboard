@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaizen · Centro de mando</title>
+<meta name="theme-color" content="#f4f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaizen">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d1b18;--mut:#7a746a;--line:#e4ded2;--acc:#c8402b;--ok:#2f7d5b;--warn:#b7791f;--soft:#efeadf;
+--c-negocio:#c8402b;--c-dept:#2c6e9b;--c-meet:#7a5ea8;--c-personal:#2f7d5b;--c-tareas:#b7791f;--c-rit:#8b857a}
+@media (prefers-color-scheme:dark){:root{--bg:#141312;--card:#1e1c1a;--ink:#f1ece2;--mut:#9a9388;--line:#2f2c28;--acc:#e8634c;--ok:#5fb48d;--warn:#d9a24a;--soft:#262320;
+--c-negocio:#e8634c;--c-dept:#62a5d3;--c-meet:#a78fd6;--c-personal:#5fb48d;--c-tareas:#d9a24a;--c-rit:#8b857a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button.sm{padding:5px 9px;font-size:13px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=text],input[type=date],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+label.lb{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1.cap::first-letter{text-transform:uppercase}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);font-weight:600}
+small,.mut{color:var(--mut)}
+#main{max-width:820px;margin:0 auto;padding:16px 16px 110px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav .brand{display:none}
+nav button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 2px;font-size:12px;color:var(--mut)}
+nav button b{display:block;font-size:18px;font-weight:400;line-height:1.1}
+nav button.act{color:var(--acc);font-weight:600}
+@media (min-width:900px){
+ nav{top:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:22px 12px}
+ nav .brand{display:block;font-weight:700;font-size:18px;padding:0 10px 18px;letter-spacing:-.01em}
+ nav .brand span{color:var(--acc)}
+ nav button{flex:none;text-align:left;font-size:15px;padding:10px}
+ nav button b{display:inline-block;width:26px;font-size:15px}
+ nav button.act{background:var(--soft)}
+ #main{margin-left:210px;max-width:none;padding:28px 36px 60px}
+ #main>.wrap{max-width:860px;margin:0 auto}
+ #fab{bottom:28px!important}
+}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.top .sp{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip b{color:var(--acc)}
+#sync{font-size:12px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+#sync.ok{color:var(--ok)}#sync.bad{color:#fff;background:var(--acc);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.card.pad{padding:16px}
+.blk{border-left:5px solid var(--bc,var(--c-rit))}
+.blk.now{box-shadow:0 0 0 2px var(--bc,var(--acc))}
+.bh{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.bh .tm{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut);width:86px;flex:none}
+.bh .nm{flex:1;font-weight:600;min-width:0}
+.bh .nm small{display:block;font-weight:400}
+.bh .st{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px;color:#fff}
+.bh .st.y{background:var(--ok);border-color:var(--ok)}
+.bh .tr{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}
+.bb{padding:0 14px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.addrow{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+@media (min-width:620px){.addrow.a3{grid-template-columns:2fr 1fr 150px auto}.addrow.a1{grid-template-columns:1fr auto}}
+.li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .tx{flex:1;min-width:0;word-break:break-word}
+.li .tx small{display:block}
+.li.done .tx{text-decoration:line-through;color:var(--mut)}
+.li .x{border:0;background:transparent;color:var(--mut);padding:0 6px;font-size:18px}
+.late{color:var(--acc);font-weight:600}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;background:var(--soft);color:var(--mut);border:0;margin-left:6px}
+.hint{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .hd{font-size:11px;text-align:center;color:var(--mut);padding:4px 0;text-transform:uppercase}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:68px;padding:4px;font-size:11px;cursor:pointer;overflow:hidden}
+.cell.out{visibility:hidden}.cell.we{background:transparent;opacity:.6}
+.cell.tod{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.cell.off{background:var(--soft)}
+.cell .n{font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.cell .n i{font-style:normal;color:var(--ok)}
+.cell .m{display:block;border-radius:5px;padding:1px 3px;margin-top:2px;background:var(--c-meet);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:10px}
+.cell .m.s2{background:transparent;color:var(--c-meet);border:1px solid var(--c-meet)}
+@media (min-width:620px){.cell{min-height:92px;padding:7px}.cell .m{font-size:11px}}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media (min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+#fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);border:0;font-size:28px;line-height:1;z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:16px}
+#ov.show{display:flex}
+#ov .box{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px}
+@media (min-width:620px){#ov{align-items:center}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+pre.exp{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<nav>
+ <div class="brand">Kaizen<span>.</span></div>
+ <button data-act="tab" data-tab="hoy"><b>◉</b>Hoy</button>
+ <button data-act="tab" data-tab="cal"><b>▦</b>Calendario</button>
+ <button data-act="tab" data-tab="dep"><b>☰</b>Departamentos</button>
+ <button data-act="tab" data-tab="pro"><b>▲</b>Progreso</button>
+</nav>
+<div id="main"></div>
+<button id="fab" data-act="capture" title="Captura rápida" aria-label="Captura rápida">+</button>
+<div id="ov"><div class="box">
+ <h2>Captura rápida</h2>
+ <textarea id="capText" placeholder="Apunta la idea y sigue con tu bloque. Luego la repartes."></textarea>
+ <div class="row"><button class="pri" data-act="capSave">Guardar</button><button class="ghost" data-act="capClose">Cancelar</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+// Pega aquí tu ID de cliente de Google (ver README, paso 3) para que todos tus dispositivos lo tengan.
+// También puedes pegarlo en Progreso > Sincronización, pero entonces hay que hacerlo en cada dispositivo.
+const CONFIG = {
+  GOOGLE_CLIENT_ID: '',
+  DRIVE_FILE: 'kaizen-dashboard-datos.json',
+  INBOX_FILE: 'kaizen-buzon-claude'   // archivo que escribe Claude con lo que le dictas
+};
+
+const DEPTS = [
+ {id:'it',name:'IT',short:'IT',who:'Wiston'},
+ {id:'comercial',name:'Comercial',short:'COM',who:'Leonor'},
+ {id:'logistica',name:'Logística',short:'LOG',who:'Neider'},
+ {id:'finanzas',name:'Finanzas',short:'FIN',who:'Angie'},
+ {id:'marketing',name:'Marketing',short:'MKT',who:'Andrea'},
+ {id:'general',name:'General',short:'GEN',who:'Todo el equipo'},
+ {id:'presupuestos',name:'Presupuestos',short:'PRE',who:'Departamento de presupuestos'},
+ {id:'teamleaders',name:'Team leaders',short:'TL',who:'Manuel y David'},
+ {id:'logjefes',name:'Jefes de logística',short:'JLG',who:'Neider y jefes de logística'},
+ {id:'externa',name:'Externa',short:'EXT',who:'Agencia u otros'}
+];
+const CORE = ['it','comercial','logistica','finanzas','marketing'];
+const BLOCKS = [
+ {id:'arranque',t:'11:00',e:'11:10',name:'Arranque',kind:'ritual',c:'rit'},
+ {id:'negocio',t:'11:10',e:'12:10',name:'Nueva línea de negocio',kind:'focus',c:'negocio'},
+ {id:'dept',t:'12:15',e:'13:15',name:'Desarrollo de departamento',kind:'focus',c:'dept'},
+ {id:'r1',t:'13:20',e:'14:05',name:'Reunión',kind:'meet',c:'meet'},
+ {id:'comida',t:'14:05',e:'14:50',name:'Comida',kind:'break',c:'rit'},
+ {id:'r2',t:'14:50',e:'15:35',name:'Reunión o colchón',kind:'meet',c:'meet'},
+ {id:'personal',t:'15:35',e:'16:35',name:'Desarrollo personal · IA',kind:'focus',c:'personal'},
+ {id:'tareas',t:'16:40',e:'17:50',name:'Tareas personales',kind:'tasks',c:'tareas'},
+ {id:'kaizen',t:'17:50',e:'18:00',name:'Cierre Kaizen',kind:'kaizen',c:'rit'}
+];
+const FIVE = [['negocio','Nueva línea de negocio'],['dept','Desarrollo de departamento'],['reuniones','Reuniones'],['personal','Desarrollo personal'],['tareas','Tareas personales']];
+const REASONS = ['Llamada','Urgencia','Reunión alargada','Distracción','Otro'];
+const IDEA_ST = ['idea','en curso','hecha','descartada'];
+const LEVELS = ['Aprendiz','Constante','Enfocado','Estratega','Director','Maestro Kaizen'];
+const DOWS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const LS = 'kaizen_state_v1';
+
+/* ===================== UTILIDADES ===================== */
+const $ = s => document.querySelector(s);
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => fmt(new Date());
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return fmt(d); };
+const dow = s => parse(s).getDay();
+const isWeekend = s => { const w = dow(s); return w===0 || w===6; };
+const mondayOf = s => addDays(s, -((dow(s)+6)%7));
+const nextWorkday = s => { let d = addDays(s,1); while(isWeekend(d)) d = addDays(d,1); return d; };
+const prevWorkday = s => { let d = addDays(s,-1); while(isWeekend(d)) d = addDays(d,-1); return d; };
+const longDate = s => { const d = parse(s); return DOWS[d.getDay()]+' '+d.getDate()+' de '+MONTHS[d.getMonth()]; };
+const shortDate = s => { const d = parse(s); return pad(d.getDate())+'/'+pad(d.getMonth()+1); };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dept = id => DEPTS.find(x => x.id===id);
+function isoWeek(d){ const t = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const n = t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-n); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); }
+function fmtDur(s){ s = Math.max(0,Math.floor(s)); const hh = Math.floor(s/3600), mm = Math.floor(s%3600/60), ss = s%60; return (hh?hh+':'+pad(mm):mm)+':'+pad(ss); }
+function mins(s){ return Math.round(s/60); }
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('show'),2600); }
+
+/* ===================== ESTADO ===================== */
+const blank = () => ({v:1,updatedAt:0,days:{},tasks:[],inbox:[],ideas:[],actions:[],experiments:{},applied:[],timer:null});
+function normalize(s){ const b = blank(); if(!s || typeof s!=='object') return b; for(const k in b) if(s[k]===undefined || s[k]===null && k!=='timer') s[k] = b[k]; return s; }
+let state = blank();
+try { state = normalize(JSON.parse(localStorage.getItem(LS))); } catch(e){}
+const ui = {tab:'hoy',date:today(),open:{},dopen:{},breaking:null,calMonth:today().slice(0,7),exp:''};
+
+function setPath(path,val){ const p = path.split('.'); let o = state; for(let i=0;i<p.length-1;i++){ if(typeof o[p[i]]!=='object' || o[p[i]]===null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function save(){ state.updatedAt = Date.now(); try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} schedulePush(); }
+const dayOf = d => state.days[d] || {};
+const bl = (d,id) => (dayOf(d).blocks||{})[id] || {};
+const mt = (d,s) => (dayOf(d).meetings||{})[s] || {};
+
+function defaultMeeting(d,slot){
+  const w = dow(d); if(w<1 || w>5) return 'none';
+  const dt = parse(d);
+  if(slot==='r1') return CORE[w-1];
+  if(w===1) return 'general';
+  if(w===2 && dt.getDate()<=7) return 'logjefes';
+  if(w===3 && isoWeek(dt)%2===0) return 'teamleaders';
+  if(w===4 && dt.getDate()<=7) return 'presupuestos';
+  return 'none';
+}
+const meetingDept = (d,s) => mt(d,s).dept || defaultMeeting(d,s);
+function devDept(d){ const day = dayOf(d); if(day.devDept) return day.devDept; const m = meetingDept(d,'r1'); if(CORE.includes(m)) return m; const w = dow(d); return CORE[(w>=1&&w<=5?w:1)-1]; }
+const isOff = d => !!dayOf(d).mode;
+const isWorkday = d => !isWeekend(d) && !isOff(d);
+function fiveDone(d,id){
+  if(id==='reuniones') return ['r1','r2'].every(s => meetingDept(d,s)==='none' || mt(d,s).held);
+  if(id==='tareas') return !!dayOf(d).prep;
+  return !!bl(d,id).done;
+}
+const dayComplete = d => FIVE.every(f => fiveDone(d,f[0]));
+function streak(){
+  let n = 0, d = today();
+  for(let i=0;i<500;i++){
+    if(isWorkday(d)){ if(dayComplete(d)) n++; else if(d!==today()) break; }
+    d = addDays(d,-1);
+    if(i>7 && !Object.keys(state.days).some(k => k<=d)) break;
+  }
+  return n;
+}
+function dayXp(d){
+  if(isWeekend(d) || isOff(d)) return 0;
+  let x = 0; const day = dayOf(d);
+  ['negocio','dept','personal'].forEach(id => { if(bl(d,id).done) x += 15; });
+  ['r1','r2'].forEach(s => { if(meetingDept(d,s)!=='none' && mt(d,s).held) x += 10; });
+  if(day.prep) x += 10;
+  if(day.kaizen && (day.kaizen.good||'').trim() && (day.kaizen.improve||'').trim()) x += 10;
+  if(dayComplete(d)) x += 25;
+  return x;
+}
+function totalXp(){ let x = 0; for(const d in state.days) x += dayXp(d); x += state.actions.filter(a=>a.status==='done').length*5; x += state.tasks.filter(t=>t.done).length*2; return x; }
+function levelInfo(){ const xp = totalXp(), lvl = Math.floor(xp/200)+1; return {xp,lvl,title:LEVELS[Math.min(Math.floor((lvl-1)/3),LEVELS.length-1)],into:xp%200}; }
+
+/* ===================== TEMPORIZADOR ===================== */
+function timerSecs(d,id){ let s = bl(d,id).secs||0; const t = state.timer; if(t && t.date===d && t.block===id) s += Math.floor((Date.now()-t.start)/1000); return s; }
+function stopTimer(){ const t = state.timer; if(!t) return; const el = Math.floor((Date.now()-t.start)/1000); setPath('days.'+t.date+'.blocks.'+t.block+'.secs',(bl(t.date,t.block).secs||0)+el); state.timer = null; }
+function toggleTimer(d,id){ const t = state.timer, same = t && t.date===d && t.block===id; stopTimer(); if(!same) state.timer = {date:d,block:id,start:Date.now()}; save(); render(); }
+setInterval(()=>{ document.querySelectorAll('[data-tm]').forEach(el => { const [d,id] = el.dataset.tm.split('|'); const s = timerSecs(d,id); el.textContent = s ? fmtDur(s) : ''; }); },1000);
+
+/* ===================== VISTA: HOY ===================== */
+function actionRow(a,del){
+  const late = a.status==='open' && a.due && a.due<today();
+  return '<div class="li '+(a.status==='done'?'done':'')+'"><input type="checkbox" data-act="toggleAction" data-id="'+a.id+'" '+(a.status==='done'?'checked':'')+'>'
+   +'<div class="tx">'+h(a.text)+'<small class="'+(late?'late':'mut')+'">'+h(a.owner||'')+(a.due?' · para el '+shortDate(a.due):'')+(late?' · vencido':'')+(a.status==='done'&&a.doneAt?' · cerrado el '+shortDate(a.doneAt):'')+'</small></div>'
+   +(del?'<button class="x" data-act="delAction" data-id="'+a.id+'" aria-label="Borrar">×</button>':'')+'</div>';
+}
+function addActionForm(ctx,dp,date){
+  const dd = dept(dp)||{};
+  return '<div class="addrow a3"><input type="text" id="na-text-'+ctx+'" placeholder="Acuerdo o pendiente" data-enter>'
+   +'<input type="text" id="na-owner-'+ctx+'" placeholder="Quién lo hace" value="'+h(dp==='externa'||dp==='general'?'':dd.who||'')+'">'
+   +'<input type="date" id="na-due-'+ctx+'" value="'+addDays(date,7)+'">'
+   +'<button data-act="addAction" data-ctx="'+ctx+'" data-dept="'+dp+'" data-date="'+date+'">Añadir</button></div>';
+}
+function focusBody(b,d){
+  const x = bl(d,b.id), base = 'days.'+d+'.blocks.'+b.id+'.';
+  let out = '';
+  if(b.id==='dept'){
+    const dv = devDept(d);
+    out += '<label class="lb">Departamento de hoy</label><select data-path="days.'+d+'.devDept" data-re>'+CORE.map(id => '<option value="'+id+'" '+(id===dv?'selected':'')+'>'+h(dept(id).name)+' · '+h(dept(id).who)+'</option>').join('')+'</select>';
+    const open = state.actions.filter(a => a.dept===dv && a.status==='open');
+    if(open.length) out += '<div class="hint"><b>Pendientes abiertos de '+h(dept(dv).name)+'</b>'+open.map(a=>actionRow(a)).join('')+'</div>';
+  }
+  if(b.id==='personal') out += '<div class="hint">Los primeros 20 minutos, en la silla de masaje: repaso del día anterior con Claude y una mejora para aplicar esta tarde.</div>';
+  out += '<label class="lb">Plan · qué quiero mirar (lo dejas escrito el día antes)</label><textarea data-path="'+base+'plan" placeholder="Qué voy a mirar, con quién hablar…">'+h(x.plan)+'</textarea>';
+  if(b.id==='negocio'){
+    out += '<label class="lb">Lista de ideas</label>'+(state.ideas.length?state.ideas.map(i => '<div class="li '+(i.status==='descartada'?'done':'')+'"><div class="tx">'+h(i.text)+'</div><button class="tag" data-act="cycleIdea" data-id="'+i.id+'">'+h(i.status)+'</button><button class="x" data-act="delIdea" data-id="'+i.id+'" aria-label="Borrar">×</button></div>').join(''):'<small>Todavía no hay ideas apuntadas.</small>')
+     +'<div class="addrow a1"><input type="text" id="newIdea" placeholder="Nueva idea de negocio o línea" data-enter><button data-act="addIdea">Añadir</button></div>';
+  }
+  out += '<label class="lb">Nota de cierre · qué he avanzado o aprendido (obligatoria para completar)</label><textarea data-path="'+base+'note" id="note-'+b.id+'" placeholder="Dos líneas bastan.">'+h(x.note)+'</textarea>';
+  return out + blockButtons(b,d,true);
+}
+function blockButtons(b,d,canDone){
+  const x = bl(d,b.id), running = state.timer && state.timer.date===d && state.timer.block===b.id;
+  let out = '<div class="row"><button class="'+(running?'on':'')+'" data-act="timer" data-id="'+b.id+'">'+(running?'Pausar':'Empezar')+'</button>';
+  if(canDone) out += '<button class="pri" data-act="done" data-id="'+b.id+'">'+(x.done?'Desmarcar':'Completar')+'</button>';
+  out += '<button class="ghost" data-act="breaking" data-id="'+b.id+'">'+(x.broken?'Roto: '+h(x.broken):'Se rompió el bloque')+'</button></div>';
+  if(ui.breaking===b.id) out += '<div class="row">'+REASONS.map(r => '<button class="sm '+(x.broken===r?'on':'')+'" data-act="broken" data-id="'+b.id+'" data-r="'+r+'">'+r+'</button>').join('')+(x.broken?'<button class="sm ghost" data-act="broken" data-id="'+b.id+'" data-r="">Quitar</button>':'')+'</div>';
+  return out;
+}
+function meetBody(b,d){
+  const s = b.id, m = mt(d,s), dp = meetingDept(d,s), base = 'days.'+d+'.meetings.'+s+'.';
+  let out = '<label class="lb">Con quién</label><select data-path="'+base+'dept" data-re><option value="none" '+(dp==='none'?'selected':'')+'>'+(s==='r2'?'Sin reunión (colchón)':'Sin reunión')+'</option>'
+   +DEPTS.map(x => '<option value="'+x.id+'" '+(x.id===dp?'selected':'')+'>'+h(x.name)+' · '+h(x.who)+'</option>').join('')+'</select>';
+  if(dp==='none') return out + (s==='r2'?'<div class="hint">Hueco libre. Sirve de colchón o para una reunión externa. Las reuniones solo van en estas dos franjas.</div>':'');
+  if(dp==='externa') out += '<label class="lb">Con quién es</label><input type="text" data-path="'+base+'title" value="'+h(m.title)+'" placeholder="Agencia, proveedor…">';
+  const open = state.actions.filter(a => a.dept===dp && a.status==='open');
+  out += '<label class="lb">Pendientes de reuniones anteriores</label>'+(open.length?open.map(a=>actionRow(a)).join(''):'<small>Nada pendiente con '+h(dept(dp).name)+'.</small>');
+  out += '<label class="lb">Agenda · tres temas como máximo</label>'+[0,1,2].map(i => '<input type="text" style="margin-bottom:6px" data-path="'+base+'agenda'+i+'" value="'+h(m['agenda'+i])+'" placeholder="Tema '+(i+1)+'">').join('');
+  out += '<label class="lb">Notas y decisiones</label><textarea data-path="'+base+'notes" placeholder="Qué se ha decidido.">'+h(m.notes)+'</textarea>';
+  out += '<label class="lb">Nuevo acuerdo o pendiente</label>'+addActionForm(s,dp,d);
+  out += '<div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-path="'+base+'held" data-re '+(m.held?'checked':'')+'> Reunión hecha</label></div>';
+  return out + blockButtons(b,d,false);
+}
+function tasksBody(b,d){
+  const nd = nextWorkday(d), day = dayOf(d);
+  let out = '<div class="li"><input type="checkbox" data-path="days.'+d+'.prep" data-re '+(day.prep?'checked':'')+'><div class="tx"><b>Preparar el día siguiente</b><small class="mut">Elige la reunión y deja el plan de cada bloque.</small></div><button class="sm" data-act="goto" data-d="'+nd+'">Abrir '+h(DOWS[dow(nd)])+'</button></div>';
+  if(state.inbox.length) out += '<label class="lb">Capturas por repartir</label>'+state.inbox.map(i => '<div class="li"><div class="tx">'+h(i.text)+'</div><button class="sm" data-act="inboxTask" data-id="'+i.id+'">Tarea</button><button class="sm" data-act="inboxIdea" data-id="'+i.id+'">Idea</button><button class="x" data-act="delInbox" data-id="'+i.id+'" aria-label="Borrar">×</button></div>').join('');
+  const pend = state.tasks.filter(t => !t.done), doneT = state.tasks.filter(t => t.done && t.doneAt===d);
+  out += '<label class="lb">Tareas</label>'+(pend.concat(doneT).length?pend.concat(doneT).map(t => '<div class="li '+(t.done?'done':'')+'"><input type="checkbox" data-act="toggleTask" data-id="'+t.id+'" '+(t.done?'checked':'')+'><div class="tx">'+h(t.text)+(t.date||t.src?'<small class="mut">'+(t.date?'para el '+shortDate(t.date):'')+(t.date&&t.src?' · ':'')+(t.src?'apuntado por Claude':'')+'</small>':'')+'</div><button class="x" data-act="delTask" data-id="'+t.id+'" aria-label="Borrar">×</button></div>').join(''):'<small>Sin tareas pendientes.</small>');
+  out += '<div class="addrow a1"><input type="text" id="newTask" placeholder="Nueva tarea" data-enter><button data-act="addTask">Añadir</button></div>';
+  return out + blockButtons(b,d,false);
+}
+function blockCard(b,d,nowId){
+  const key = d+b.id, isNow = nowId===b.id, open = ui.open[key] ?? isNow;
+  let name = b.name, sub = '', done = null;
+  if(b.kind==='meet'){ const dp = meetingDept(d,b.id); if(dp==='none'){ name = b.id==='r2'?'Colchón':'Sin reunión'; done = null; } else { name = 'Reunión · '+(dp==='externa'&&mt(d,b.id).title?mt(d,b.id).title:dept(dp).name); sub = dept(dp).who; done = !!mt(d,b.id).held; } }
+  if(b.id==='dept'){ const dv = dept(devDept(d)); sub = dv.name+' · '+dv.who; }
+  if(b.kind==='focus') done = !!bl(d,b.id).done;
+  if(b.kind==='tasks') done = !!dayOf(d).prep;
+  if(b.kind==='kaizen'){ const k = dayOf(d).kaizen||{}; done = !!((k.good||'').trim() && (k.improve||'').trim()); }
+  let body = '';
+  if(open){
+    if(b.kind==='focus') body = focusBody(b,d);
+    else if(b.kind==='meet') body = meetBody(b,d);
+    else if(b.kind==='tasks') body = tasksBody(b,d);
+    else if(b.kind==='break') body = '<small>Come sin pantalla. Vuelves a las 14:50.</small>';
+    else if(b.kind==='ritual'){
+      const y = prevWorkday(d), imp = (dayOf(y).kaizen||{}).improve, ex = (state.experiments[mondayOf(d)]||{}).text;
+      body = '<small>Diez minutos para ver el plan: la reunión de hoy, la nota de cada bloque y los pendientes.</small>'
+        +(imp?'<div class="hint"><b>Mejora que te pusiste ayer:</b> '+h(imp)+'</div>':'')+(ex?'<div class="hint"><b>Experimento de la semana:</b> '+h(ex)+'</div>':'');
+    } else if(b.kind==='kaizen'){
+      const k = dayOf(d).kaizen||{};
+      body = '<label class="lb">Qué ha ido bien</label><textarea data-path="days.'+d+'.kaizen.good">'+h(k.good)+'</textarea><label class="lb">Una sola cosa a mejorar mañana</label><textarea data-path="days.'+d+'.kaizen.improve">'+h(k.improve)+'</textarea>'
+        +(dow(d)===5?'<div class="hint">Es viernes: elige el experimento de la próxima semana en Progreso y exporta la semana.</div>':'');
+    }
+  }
+  return '<div class="card blk '+(isNow?'now':'')+'" style="--bc:var(--c-'+b.c+')"><div class="bh" data-act="toggle" data-id="'+b.id+'"><span class="tm">'+b.t+' – '+b.e+'</span><span class="nm">'+h(name)+(sub?'<small class="mut">'+h(sub)+'</small>':'')+'</span>'
+    +'<span class="tr" data-tm="'+d+'|'+b.id+'">'+(timerSecs(d,b.id)?fmtDur(timerSecs(d,b.id)):'')+'</span>'+(done===null?'':'<span class="st '+(done?'y':'')+'">'+(done?'✓':'')+'</span>')+'</div>'+(open?'<div class="bb">'+body+'</div>':'')+'</div>';
+}
+function vHoy(){
+  const d = ui.date, day = dayOf(d), li = levelInfo(), isT = d===today();
+  let nowId = null;
+  if(isT){ const n = new Date(), hm = pad(n.getHours())+':'+pad(n.getMinutes()); const nb = BLOCKS.find(b => b.t<=hm && hm<b.e); nowId = nb?nb.id:null; }
+  const doneN = FIVE.filter(f => fiveDone(d,f[0])).length;
+  let out = '<div class="top"><button class="sm" data-act="day" data-n="-1" aria-label="Día anterior">‹</button><h1 class="cap">'+h(longDate(d))+'</h1><button class="sm" data-act="day" data-n="1" aria-label="Día siguiente">›</button>'+(isT?'':'<button class="sm" data-act="goto" data-d="'+today()+'">Hoy</button>')+'<span class="sp"></span><span id="sync"></span></div>';
+  out += '<div class="chips"><span class="chip">Racha <b>'+streak()+'</b> días</span><span class="chip">Nivel <b>'+li.lvl+'</b> · '+h(li.title)+'</span>'+(isWorkday(d)?'<span class="chip">Bloques <b>'+doneN+'/5</b></span>':'')+'</div>';
+  if(isWeekend(d)) return out + '<div class="card pad">Fin de semana. La racha no cuenta estos días.</div>';
+  out += '<div class="row" style="margin:0 0 12px"><select data-path="days.'+d+'.mode" data-re style="max-width:240px"><option value="">Día normal</option><option value="libre" '+(day.mode==='libre'?'selected':'')+'>Día libre</option><option value="vacaciones" '+(day.mode==='vacaciones'?'selected':'')+'>Vacaciones</option></select></div>';
+  if(day.mode) return out + '<div class="card pad"><b>'+(day.mode==='libre'?'Día libre':'Vacaciones')+'.</b> La racha queda congelada: ni suma ni se rompe.</div>';
+  if(doneN===5) out += '<div class="card pad" style="border-color:var(--ok)"><b>Día redondo.</b> Los cinco bloques cumplidos.</div>';
+  return out + BLOCKS.map(b => blockCard(b,d,nowId)).join('');
+}
+
+/* ===================== VISTA: CALENDARIO ===================== */
+function vCal(){
+  const [y,m] = ui.calMonth.split('-').map(Number), first = new Date(y,m-1,1), off = (first.getDay()+6)%7, n = new Date(y,m,0).getDate();
+  let out = '<div class="top"><button class="sm" data-act="calMonth" data-n="-1" aria-label="Mes anterior">‹</button><h1 class="cap">'+MONTHS[m-1]+' '+y+'</h1><button class="sm" data-act="calMonth" data-n="1" aria-label="Mes siguiente">›</button><span class="sp"></span><span id="sync"></span></div>';
+  out += '<div class="cal">'+['L','M','X','J','V','S','D'].map(x => '<div class="hd">'+x+'</div>').join('');
+  for(let i=0;i<off;i++) out += '<div class="cell out"></div>';
+  for(let k=1;k<=n;k++){
+    const d = y+'-'+pad(m)+'-'+pad(k), we = isWeekend(d), mode = dayOf(d).mode;
+    let inner = '<div class="n"><span>'+k+'</span>'+(!we&&!mode&&dayComplete(d)&&state.days[d]?'<i>✓</i>':'')+'</div>';
+    if(mode) inner += '<small>'+(mode==='libre'?'Libre':'Vacac.')+'</small>';
+    else if(!we) ['r1','r2'].forEach(s => { const dp = meetingDept(d,s); if(dp!=='none') inner += '<span class="m '+(s==='r2'?'s2':'')+'" title="'+h(dept(dp).name)+'">'+dept(dp).short+'</span>'; });
+    out += '<div class="cell '+(we?'we ':'')+(mode?'off ':'')+(d===today()?'tod':'')+'" data-act="goto" data-d="'+d+'">'+inner+'</div>';
+  }
+  out += '</div><div class="card pad" style="margin-top:14px"><small>Relleno = reunión de las 13:20. Borde = hueco de las 14:50. Toca un día para abrirlo, cambiar la reunión o marcarlo como libre o vacaciones.<br>'
+    + DEPTS.map(x => '<b>'+x.short+'</b> '+h(x.name)).join(' · ')+'</small></div>';
+  return out;
+}
+
+/* ===================== VISTA: DEPARTAMENTOS ===================== */
+function vDep(){
+  let out = '<div class="top"><h1>Departamentos</h1><span class="sp"></span><span id="sync"></span></div>';
+  DEPTS.forEach(x => {
+    const acts = state.actions.filter(a => a.dept===x.id), open = acts.filter(a => a.status==='open'), late = open.filter(a => a.due && a.due<today()).length, isOpen = !!ui.dopen[x.id];
+    out += '<div class="card"><div class="bh" data-act="dtoggle" data-id="'+x.id+'"><span class="nm">'+h(x.name)+'<small class="mut">'+h(x.who)+'</small></span><span class="tr">'+open.length+' abiertos'+(late?' · <span class="late">'+late+' vencidos</span>':'')+'</span></div>';
+    if(isOpen){
+      out += '<div class="bb"><label class="lb">Pendientes abiertos</label>'+(open.length?open.map(a=>actionRow(a,true)).join(''):'<small>Nada pendiente.</small>')+addActionForm('d-'+x.id,x.id,today());
+      const hist = [];
+      Object.keys(state.days).sort().reverse().forEach(d => ['r1','r2'].forEach(s => { const m = mt(d,s); if(meetingDept(d,s)===x.id && (m.held || (m.notes||'').trim())) hist.push([d,m]); }));
+      out += '<label class="lb">Historial de reuniones</label>'+(hist.length?hist.slice(0,12).map(([d,m]) => '<div class="li"><div class="tx"><b>'+shortDate(d)+'</b>'+(m.title?' · '+h(m.title):'')+(m.held?'':' <span class="tag">no marcada</span>')+'<small class="mut">'+h([m.agenda0,m.agenda1,m.agenda2].filter(Boolean).join(' · '))+'</small>'+h(m.notes||'')+'</div><button class="sm" data-act="goto" data-d="'+d+'">Abrir</button></div>').join(''):'<small>Aún no hay reuniones registradas.</small>');
+      const closed = acts.filter(a => a.status==='done').sort((a,b) => (b.doneAt||'').localeCompare(a.doneAt||'')).slice(0,8);
+      if(closed.length) out += '<label class="lb">Últimos cerrados</label>'+closed.map(a=>actionRow(a,true)).join('');
+      out += '</div>';
+    }
+    out += '</div>';
+  });
+  return out;
+}
+
+/* ===================== VISTA: PROGRESO ===================== */
+function weekDays(mon){ return [0,1,2,3,4].map(i => addDays(mon,i)); }
+function weekStats(mon){
+  const days = weekDays(mon), work = days.filter(isWorkday);
+  const blocks = FIVE.map(([id,name]) => { const ids = id==='reuniones'?['r1','r2']:[id]; return {id,name,done:work.filter(d => state.days[d] && fiveDone(d,id)).length,secs:days.reduce((a,d) => a+ids.reduce((b,i) => b+(bl(d,i).secs||0),0),0)}; });
+  return {days,work,blocks,round:work.filter(d => state.days[d] && dayComplete(d)).length};
+}
+function wasteStats(from){ const c = {}; for(const d in state.days){ if(d<from) continue; const b = state.days[d].blocks||{}; for(const id in b) if(b[id].broken) c[b[id].broken] = (c[b[id].broken]||0)+1; } return Object.entries(c).sort((a,b) => b[1]-a[1]); }
+function weekText(mon){
+  const ws = weekStats(mon), li = levelInfo(), fri = addDays(mon,4), L = [];
+  L.push('SEMANA '+mon+' a '+fri+' · Centro de mando Kaizen');
+  L.push('Racha actual: '+streak()+' días · Nivel '+li.lvl+' ('+li.title+', '+li.xp+' XP)');
+  L.push('Días redondos: '+ws.round+' de '+ws.work.length+' laborables');
+  L.push('Experimento de la semana: '+(((state.experiments[mon]||{}).text)||'(ninguno)')+(((state.experiments[mon]||{}).result)?' → '+state.experiments[mon].result:''));
+  L.push(''); L.push('TIEMPO Y CUMPLIMIENTO POR BLOQUE');
+  ws.blocks.forEach(b => L.push('- '+b.name+': '+b.done+'/'+ws.work.length+' días · '+mins(b.secs)+' min'));
+  ws.days.forEach(d => {
+    const day = dayOf(d); L.push(''); L.push('== '+longDate(d).toUpperCase()+' ==');
+    if(day.mode){ L.push('Modo: '+day.mode); return; }
+    if(!state.days[d]){ L.push('(sin datos)'); return; }
+    ['negocio','dept','personal'].forEach(id => { const x = bl(d,id), nm = FIVE.find(f => f[0]===id)[1]+(id==='dept'?' ('+dept(devDept(d)).name+')':'');
+      L.push('['+(x.done?'x':' ')+'] '+nm+' · '+mins(x.secs||0)+' min'+(x.broken?' · ROTO: '+x.broken:''));
+      if(x.plan) L.push('    Plan: '+x.plan); if(x.note) L.push('    Nota: '+x.note); });
+    ['r1','r2'].forEach(s => { const dp = meetingDept(d,s); if(dp==='none') return; const m = mt(d,s);
+      L.push('['+(m.held?'x':' ')+'] Reunión '+dept(dp).name+(m.title?' ('+m.title+')':'')+' · '+mins(bl(d,s).secs||0)+' min'+(bl(d,s).broken?' · ROTO: '+bl(d,s).broken:''));
+      const ag = [m.agenda0,m.agenda1,m.agenda2].filter(Boolean); if(ag.length) L.push('    Agenda: '+ag.join(' | ')); if(m.notes) L.push('    Notas: '+m.notes); });
+    L.push('['+(day.prep?'x':' ')+'] Tareas personales · '+mins(bl(d,'tareas').secs||0)+' min · día siguiente preparado: '+(day.prep?'sí':'no'));
+    const k = day.kaizen||{}; if(k.good) L.push('Kaizen · bien: '+k.good); if(k.improve) L.push('Kaizen · mejorar: '+k.improve);
+  });
+  L.push(''); L.push('ACUERDOS Y PENDIENTES');
+  DEPTS.forEach(x => { const a = state.actions.filter(q => q.dept===x.id), open = a.filter(q => q.status==='open'), closed = a.filter(q => q.status==='done' && q.doneAt>=mon && q.doneAt<=addDays(mon,6)), created = a.filter(q => q.created>=mon && q.created<=addDays(mon,6));
+    if(!open.length && !closed.length && !created.length) return;
+    L.push('- '+x.name+' ('+x.who+'): '+created.length+' nuevos, '+closed.length+' cerrados esta semana, '+open.length+' abiertos');
+    open.forEach(q => L.push('    ABIERTO: '+q.text+' · '+(q.owner||'?')+(q.due?' · para '+q.due+(q.due<today()?' (VENCIDO)':''):'')+' · creado '+q.created));
+    closed.forEach(q => L.push('    CERRADO: '+q.text+' · '+(q.owner||'?')+' · '+q.doneAt)); });
+  L.push(''); L.push('IDEAS DE NEGOCIO'); if(!state.ideas.length) L.push('(ninguna)'); state.ideas.forEach(i => L.push('- ['+i.status+'] '+i.text));
+  L.push(''); L.push('TAREAS'); L.push('Cerradas esta semana: '+state.tasks.filter(t => t.done && t.doneAt>=mon && t.doneAt<=addDays(mon,6)).map(t => t.text).join('; ')); L.push('Pendientes: '+state.tasks.filter(t => !t.done).map(t => t.text).join('; '));
+  const w = wasteStats(mon).filter(()=>true); L.push(''); L.push('BLOQUES ROTOS (desde el lunes): '+(w.length?w.map(x => x[0]+' '+x[1]).join(', '):'ninguno'));
+  return L.join('\n');
+}
+function vPro(){
+  const li = levelInfo(), mon = mondayOf(today()), ws = weekStats(mon), prevMon = addDays(mon,-7), pe = state.experiments[prevMon]||{}, ce = state.experiments[mon]||{}, nextMon = addDays(mon,7), ne = state.experiments[nextMon]||{};
+  let out = '<div class="top"><h1>Progreso</h1><span class="sp"></span><span id="sync"></span></div>';
+  out += '<div class="grid"><div class="stat"><small>Racha</small><b>'+streak()+'</b><small>días redondos seguidos</small></div><div class="stat"><small>Nivel '+li.lvl+'</small><b style="font-size:20px;line-height:1.6">'+h(li.title)+'</b><div class="bar"><i style="width:'+(li.into/2)+'%"></i></div><small>'+li.into+'/200 XP</small></div>'
+    +'<div class="stat"><small>Esta semana</small><b>'+ws.round+'/'+ws.work.length+'</b><small>días redondos</small></div><div class="stat"><small>Pendientes</small><b>'+state.actions.filter(a=>a.status==='open').length+'</b><small>abiertos con departamentos</small></div></div>';
+  out += '<div class="card pad" style="margin-top:10px"><h2>Bloques de la semana</h2><table><tr><th>Bloque</th><th class="r">Días</th><th class="r">Tiempo</th></tr>'+ws.blocks.map(b => '<tr><td>'+h(b.name)+'</td><td class="r">'+b.done+'/'+ws.work.length+'</td><td class="r">'+mins(b.secs)+' min</td></tr>').join('')+'</table></div>';
+  const rows = DEPTS.map(x => { const a = state.actions.filter(q => q.dept===x.id); return [x,a.filter(q=>q.status==='open').length,a.filter(q=>q.status==='open'&&q.due&&q.due<today()).length,a.filter(q=>q.status==='done'&&q.doneAt>=mon).length]; }).filter(r => r[1]||r[3]);
+  out += '<div class="card pad"><h2>Quién cumple</h2>'+(rows.length?'<table><tr><th>Departamento</th><th class="r">Abiertos</th><th class="r">Vencidos</th><th class="r">Cerrados sem.</th></tr>'+rows.map(r => '<tr><td>'+h(r[0].name)+'</td><td class="r">'+r[1]+'</td><td class="r '+(r[2]?'late':'')+'">'+r[2]+'</td><td class="r">'+r[3]+'</td></tr>').join('')+'</table>':'<small>Cuando apuntes acuerdos en las reuniones, aquí verás quién los cierra.</small>')+'</div>';
+  const w = wasteStats(addDays(today(),-30));
+  out += '<div class="card pad"><h2>Qué te rompe los bloques · 30 días</h2>'+(w.length?w.map(x => '<div class="li"><div class="tx">'+h(x[0])+'</div><b>'+x[1]+'</b></div>').join(''):'<small>Sin bloques rotos registrados.</small>')+'</div>';
+  out += '<div class="card pad"><h2>Experimento de la semana</h2>'
+    +(pe.text?'<div class="hint" style="margin:0 0 10px"><b>La semana pasada probaste:</b> '+h(pe.text)+'<div class="row"><button class="sm '+(pe.result==='se queda'?'on':'')+'" data-act="expRes" data-r="se queda">Se queda</button><button class="sm '+(pe.result==='se va'?'on':'')+'" data-act="expRes" data-r="se va">Se va</button></div></div>':'')
+    +'<label class="lb">Esta semana</label><input type="text" data-path="experiments.'+mon+'.text" value="'+h(ce.text)+'" placeholder="Una sola mejora para probar cinco días">'
+    +'<label class="lb">La próxima (la eliges el viernes)</label><input type="text" data-path="experiments.'+nextMon+'.text" value="'+h(ne.text)+'" placeholder="Por ejemplo: reuniones de 30 minutos"></div>';
+  out += '<div class="card pad"><h2>Exportar para Claude</h2><small>Copia el resumen y pégaselo a Claude. Con la sincronización activa no hace falta: Claude lee el archivo de tu Drive.</small><div class="row"><button class="pri" data-act="export" data-m="'+mon+'">Exportar esta semana</button><button data-act="export" data-m="'+prevMon+'">Semana anterior</button></div>'+(ui.exp?'<pre class="exp" id="expBox">'+h(ui.exp)+'</pre><button class="sm" data-act="copyExp">Copiar otra vez</button>':'')+'</div>';
+  const cid = clientId(), con = localStorage.getItem('kaizen_connected')==='1';
+  out += '<div class="card pad"><h2>Sincronización con Google Drive</h2><small>Los datos se guardan en este dispositivo y, si conectas Google, también en el archivo <b>'+h(CONFIG.DRIVE_FILE)+'</b> de tu Drive. Así los ves desde cualquier dispositivo. Al sincronizar, la app recoge también lo que le hayas dictado a Claude.</small>'
+    +(CONFIG.GOOGLE_CLIENT_ID?'':'<label class="lb">ID de cliente de Google</label><input type="text" id="cidInput" value="'+h(cid)+'" placeholder="xxxxxxxx.apps.googleusercontent.com"><div class="row"><button class="sm" data-act="saveCid">Guardar ID</button></div>')
+    +'<div class="row">'+(con?'<button data-act="connect">Reconectar</button><button data-act="syncNow">Sincronizar ahora</button><button class="ghost" data-act="disconnect">Desconectar</button>':'<button class="pri" data-act="connect">Conectar con Google</button>')+'</div></div>';
+  out += '<div class="card pad"><h2>Copia de seguridad</h2><div class="row"><button data-act="backup">Descargar copia</button><button data-act="importBtn">Restaurar copia</button><input type="file" id="impFile" accept="application/json,.json" style="display:none"></div></div>';
+  return out;
+}
+
+/* ===================== RENDER ===================== */
+const views = {hoy:vHoy,cal:vCal,dep:vDep,pro:vPro};
+function render(){
+  $('#main').innerHTML = '<div class="wrap">'+views[ui.tab]()+'</div>';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('act',b.dataset.tab===ui.tab));
+  paintSync();
+}
+function paintSync(){ const el = $('#sync'); if(!el) return; const m = {local:['Solo en este dispositivo',''],ok:['Sincronizado','ok'],saving:['Guardando…',''],expired:['Toca para reconectar','bad'],error:['Error de sincronización','bad']}[sync.status]; el.textContent = m[0]; el.className = m[1]; el.dataset.act = sync.status==='expired'||sync.status==='error' ? 'connect' : ''; }
+
+/* ===================== EVENTOS ===================== */
+function onField(e){ const t = e.target, p = t.dataset && t.dataset.path; if(!p) return; setPath(p, t.type==='checkbox' ? t.checked : t.value); save(); if(t.dataset.re!==undefined) render(); }
+document.addEventListener('input', e => { const t = e.target; if(t.tagName==='SELECT' || t.type==='checkbox' || t.type==='date') return; onField(e); });
+document.addEventListener('change', e => { const t = e.target; if(t.id==='impFile') return importFile(t); if(t.tagName==='SELECT' || t.type==='checkbox' || t.type==='date') onField(e); });
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.dataset && e.target.dataset.enter!==undefined){ const b = e.target.closest('.addrow').querySelector('button'); if(b) b.click(); } });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el || !el.dataset.act) return;
+  const a = el.dataset.act, id = el.dataset.id, d = ui.date;
+  const find = (arr) => arr.find(x => x.id===id);
+  switch(a){
+    case 'tab': ui.tab = el.dataset.tab; window.scrollTo(0,0); break;
+    case 'day': { let n = Number(el.dataset.n), x = addDays(d,n); ui.date = x; ui.breaking = null; break; }
+    case 'goto': ui.date = el.dataset.d; ui.tab = 'hoy'; ui.breaking = null; window.scrollTo(0,0); break;
+    case 'toggle': { const k = d+id, cur = ui.open[k]; let isNow = false; if(d===today()){ const n = new Date(), hm = pad(n.getHours())+':'+pad(n.getMinutes()); const nb = BLOCKS.find(b => b.t<=hm && hm<b.e); isNow = !!nb && nb.id===id; } ui.open[k] = !(cur ?? isNow); break; }
+    case 'dtoggle': ui.dopen[id] = !ui.dopen[id]; break;
+    case 'timer': toggleTimer(d,id); return;
+    case 'done': { const x = bl(d,id); if(!x.done && !(x.note||'').trim()){ toast('Escribe primero la nota de cierre. Dos líneas bastan.'); const n = $('#note-'+id); if(n) n.focus(); return; }
+      if(state.timer && state.timer.date===d && state.timer.block===id) stopTimer(); setPath('days.'+d+'.blocks.'+id+'.done',!x.done); save(); if(!x.done) toast(dayComplete(d)?'Día redondo. +25 XP':'Bloque completado. +15 XP'); break; }
+    case 'breaking': ui.breaking = ui.breaking===id ? null : id; break;
+    case 'broken': setPath('days.'+d+'.blocks.'+id+'.broken',el.dataset.r||''); ui.breaking = null; save(); break;
+    case 'addAction': { const c = el.dataset.ctx, tx = $('#na-text-'+c).value.trim(); if(!tx){ toast('Escribe el acuerdo.'); return; }
+      state.actions.push({id:uid(),dept:el.dataset.dept,text:tx,owner:$('#na-owner-'+c).value.trim(),due:$('#na-due-'+c).value,created:el.dataset.date,status:'open'}); save(); break; }
+    case 'toggleAction': { const x = find(state.actions); if(x){ x.status = x.status==='open'?'done':'open'; x.doneAt = x.status==='done'?today():null; save(); } break; }
+    case 'delAction': if(confirm('¿Borrar este pendiente?')){ state.actions = state.actions.filter(x => x.id!==id); save(); } break;
+    case 'addTask': { const v = $('#newTask').value.trim(); if(!v) return; state.tasks.push({id:uid(),text:v,done:false,created:today()}); save(); break; }
+    case 'toggleTask': { const x = find(state.tasks); if(x){ x.done = !x.done; x.doneAt = x.done?d:null; save(); } break; }
+    case 'delTask': state.tasks = state.tasks.filter(x => x.id!==id); save(); break;
+    case 'addIdea': { const v = $('#newIdea').value.trim(); if(!v) return; state.ideas.push({id:uid(),text:v,status:'idea',created:today()}); save(); break; }
+    case 'cycleIdea': { const x = find(state.ideas); if(x){ x.status = IDEA_ST[(IDEA_ST.indexOf(x.status)+1)%IDEA_ST.length]; save(); } break; }
+    case 'delIdea': if(confirm('¿Borrar esta idea?')){ state.ideas = state.ideas.filter(x => x.id!==id); save(); } break;
+    case 'capture': $('#ov').classList.add('show'); $('#capText').value = ''; setTimeout(()=>$('#capText').focus(),50); return;
+    case 'capClose': $('#ov').classList.remove('show'); return;
+    case 'capSave': { const v = $('#capText').value.trim(); $('#ov').classList.remove('show'); if(!v) return; state.inbox.push({id:uid(),text:v,ts:Date.now()}); save(); toast('Apuntado. Lo repartes en el bloque de tareas.'); break; }
+    case 'inboxTask': { const x = find(state.inbox); if(x){ state.tasks.push({id:uid(),text:x.text,done:false,created:today()}); state.inbox = state.inbox.filter(q => q.id!==id); save(); } break; }
+    case 'inboxIdea': { const x = find(state.inbox); if(x){ state.ideas.push({id:uid(),text:x.text,status:'idea',created:today()}); state.inbox = state.inbox.filter(q => q.id!==id); save(); } break; }
+    case 'delInbox': state.inbox = state.inbox.filter(x => x.id!==id); save(); break;
+    case 'calMonth': { const [y,m] = ui.calMonth.split('-').map(Number), nd = new Date(y,m-1+Number(el.dataset.n),1); ui.calMonth = nd.getFullYear()+'-'+pad(nd.getMonth()+1); break; }
+    case 'expRes': { const pm = addDays(mondayOf(today()),-7); setPath('experiments.'+pm+'.result',el.dataset.r); save(); break; }
+    case 'export': ui.exp = weekText(el.dataset.m); copy(ui.exp); break;
+    case 'copyExp': copy(ui.exp); return;
+    case 'saveCid': localStorage.setItem('kaizen_cid',$('#cidInput').value.trim()); toast('ID guardado.'); break;
+    case 'connect': connect(); return;
+    case 'syncNow': pull(); return;
+    case 'disconnect': localStorage.removeItem('kaizen_connected'); localStorage.removeItem('kaizen_tok'); sync.token = null; sync.status = 'local'; break;
+    case 'backup': { const blob = new Blob([JSON.stringify(state,null,1)],{type:'application/json'}), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'kaizen-copia-'+today()+'.json'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),2000); return; }
+    case 'importBtn': $('#impFile').click(); return;
+    default: return;
+  }
+  render();
+});
+$('#ov').addEventListener('click', e => { if(e.target.id==='ov') $('#ov').classList.remove('show'); });
+function copy(t){ const ok = () => toast('Copiado. Pégaselo a Claude.'); if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,()=>toast('Selecciona el texto y cópialo a mano.')); else toast('Selecciona el texto y cópialo a mano.'); }
+function importFile(inp){ const f = inp.files && inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try{ const s = normalize(JSON.parse(r.result)); if(!confirm('Esto sustituye todos los datos actuales por los de la copia. ¿Seguir?')) return; state = s; save(); render(); toast('Copia restaurada.'); }catch(e){ toast('Ese archivo no es una copia válida.'); } }; r.readAsText(f); }
+
+/* ===================== GOOGLE DRIVE ===================== */
+const sync = {status:'local',token:null,exp:0,fileId:localStorage.getItem('kaizen_fid')||null,timer:null,pulled:false,busy:false};
+const clientId = () => CONFIG.GOOGLE_CLIENT_ID || localStorage.getItem('kaizen_cid') || '';
+const lastSynced = () => Number(localStorage.getItem('kaizen_synced')||0);
+function setStatus(s){ sync.status = s; paintSync(); }
+function connect(){
+  if(!clientId()){ toast('Falta el ID de cliente de Google. Mira el paso 3 de la guía.'); ui.tab = 'pro'; render(); return; }
+  if(!(window.google && google.accounts && google.accounts.oauth2)){ toast('Google aún no ha cargado. Prueba en unos segundos.'); return; }
+  const tc = google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+    callback: r => { if(!r || !r.access_token){ setStatus('error'); return; }
+      sync.token = r.access_token; sync.exp = Date.now()+(Number(r.expires_in||3600)-90)*1000;
+      localStorage.setItem('kaizen_tok',JSON.stringify({t:sync.token,e:sync.exp})); localStorage.setItem('kaizen_connected','1'); pull().then(render); },
+    error_callback: () => { setStatus(localStorage.getItem('kaizen_connected')==='1'?'expired':'local'); toast('No se pudo conectar con Google.'); }});
+  tc.requestAccessToken({prompt:''});
+}
+function tokenOk(){ return sync.token && Date.now()<sync.exp; }
+async function api(url,opts,keep){
+  if(!tokenOk()){ setStatus('expired'); throw new Error('token'); }
+  const o = Object.assign({},opts||{}); o.headers = Object.assign({Authorization:'Bearer '+sync.token},o.headers||{});
+  const r = await fetch(url,o);
+  if(r.status===401){ sync.token = null; setStatus('expired'); throw new Error('401'); }
+  if(r.status===404 && !keep){ sync.fileId = null; localStorage.removeItem('kaizen_fid'); throw new Error('404'); }
+  if(!r.ok) throw new Error('http '+r.status);
+  return r;
+}
+async function findFile(){
+  if(sync.fileId) return sync.fileId;
+  const q = encodeURIComponent("name='"+CONFIG.DRIVE_FILE+"' and trashed=false");
+  const j = await (await api('https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=drive&orderBy=modifiedTime desc&fields=files(id,name)')).json();
+  if(j.files && j.files.length){ sync.fileId = j.files[0].id; localStorage.setItem('kaizen_fid',sync.fileId); }
+  return sync.fileId;
+}
+async function push(){
+  if(!tokenOk() || !sync.pulled) return;
+  setStatus('saving');
+  try{
+    const body = JSON.stringify(state,null,1), stamp = state.updatedAt;
+    if(!(await findFile())){
+      const bd = 'kzn'+uid(), multi = '--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:CONFIG.DRIVE_FILE,mimeType:'application/json'})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+      const j = await (await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:multi})).json();
+      sync.fileId = j.id; localStorage.setItem('kaizen_fid',j.id);
+    } else {
+      await api('https://www.googleapis.com/upload/drive/v3/files/'+sync.fileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+    }
+    localStorage.setItem('kaizen_synced',String(stamp)); setStatus('ok');
+  }catch(e){ if(sync.status==='saving') setStatus('error'); }
+}
+async function pull(){
+  if(!tokenOk()){ if(localStorage.getItem('kaizen_connected')==='1') setStatus('expired'); return; }
+  if(sync.busy) return; sync.busy = true;
+  try{
+    const id = await findFile();
+    if(id){
+      const remote = normalize(await (await api('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).json());
+      if((remote.updatedAt||0) > lastSynced()){            // otro dispositivo ha escrito: gana lo de Drive
+        state = remote; try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){}
+        localStorage.setItem('kaizen_synced',String(state.updatedAt)); sync.pulled = true; setStatus('ok'); render();
+      } else { sync.pulled = true; if(state.updatedAt > lastSynced()) await push(); else setStatus('ok'); }
+    } else { sync.pulled = true; if(!state.updatedAt) state.updatedAt = Date.now(); await push(); }
+    await pullInbox();
+  }catch(e){ if(e.message==='404'){ sync.busy = false; return pull(); } if(sync.status!=='expired') setStatus('error'); }
+  sync.busy = false;
+}
+
+/* ===================== BUZÓN DE CLAUDE ===================== */
+// Claude escribe en tu Drive un archivo con lo que le dictas (tareas, temas de reunión, planes).
+// La app lo lee al abrirse y lo reparte. Cada elemento se aplica una sola vez (por su id).
+function addAgenda(d,s,text){
+  const m = mt(d,s);
+  for(let i=0;i<3;i++) if(!(m['agenda'+i]||'').trim()){ setPath('days.'+d+'.meetings.'+s+'.agenda'+i,text); return; }
+  setPath('days.'+d+'.meetings.'+s+'.notes',((m.notes||'')+'\nPor tratar: '+text).trim());
+}
+function applyInbox(it){
+  const text = String(it.text||'').trim(), okDate = x => /^\d{4}-\d\d-\d\d$/.test(x||''), d = okDate(it.date) ? it.date : today();
+  const dp = dept(it.dept) ? it.dept : null, slotOk = it.slot==='r1' || it.slot==='r2';
+  switch(it.type){
+    case 'task': if(!text) return false; state.tasks.push({id:uid(),text,done:false,created:today(),date:okDate(it.date)?it.date:'',src:'claude'}); return true;
+    case 'idea': if(!text) return false; state.ideas.push({id:uid(),text,status:'idea',created:today()}); return true;
+    case 'action': if(!text) return false; state.actions.push({id:uid(),dept:dp||'general',text,owner:String(it.owner||''),due:okDate(it.due)?it.due:'',created:today(),status:'open'}); return true;
+    case 'plan': { if(!text || !['negocio','dept','personal'].includes(it.block)) return false; const cur = (bl(d,it.block).plan||'').trim(); setPath('days.'+d+'.blocks.'+it.block+'.plan',cur?cur+'\n'+text:text); return true; }
+    case 'meeting': case 'agenda': {
+      if(!dp) return false;
+      let s = ['r1','r2'].find(x => meetingDept(d,x)===dp && (!slotOk || x===it.slot));
+      if(!s && it.type==='agenda' && !slotOk) s = ['r1','r2'].find(x => meetingDept(d,x)===dp);
+      if(!s){
+        s = slotOk ? it.slot : ['r2','r1'].find(x => meetingDept(d,x)==='none');
+        if(!s){ state.tasks.push({id:uid(),text:'Hablar con '+dept(dp).who+(text?': '+text:''),done:false,created:today(),date:d,src:'claude'}); return true; }
+        const old = mt(d,s);
+        if(old.dept && old.dept!=='none' && old.dept!==dp) for(let i=0;i<3;i++) if((old['agenda'+i]||'').trim()){   // no perder temas de la reunión que se sustituye
+          state.tasks.push({id:uid(),text:'Hablar con '+dept(old.dept).who+': '+old['agenda'+i],done:false,created:today(),date:d,src:'claude'}); setPath('days.'+d+'.meetings.'+s+'.agenda'+i,'');
+        }
+        setPath('days.'+d+'.meetings.'+s+'.dept',dp);
+      }
+      if(it.title) setPath('days.'+d+'.meetings.'+s+'.title',String(it.title));
+      if(text) addAgenda(d,s,text);
+      return true;
+    }
+  }
+  return false;
+}
+async function pullInbox(){
+  try{
+    const q = encodeURIComponent("name contains '"+CONFIG.INBOX_FILE+"' and trashed=false");
+    const j = await (await api('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime desc&pageSize=20&fields=files(id,name,mimeType)',null,true)).json();
+    let n = 0, seen = 0;
+    for(const f of (j.files||[])){
+      const g = (f.mimeType||'').startsWith('application/vnd.google-apps');
+      if(g && f.mimeType!=='application/vnd.google-apps.document') continue;
+      if(state.applied.includes('file:'+f.id)) continue;
+      let txt; try{ txt = await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+(g?'/export?mimeType=text/plain':'?alt=media'),null,true)).text(); }catch(e){ continue; }
+      txt = txt.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'");
+      const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if(a<0 || b<a) continue;
+      let data; try{ data = JSON.parse(txt.slice(a,b+1)); }catch(e){ continue; }
+      state.applied.push('file:'+f.id); seen++;
+      for(const it of (Array.isArray(data.items)?data.items:[])){
+        if(!it || !it.id || state.applied.includes(String(it.id))) continue;
+        if(applyInbox(it)) n++; state.applied.push(String(it.id)); seen++;
+      }
+    }
+    if(seen){ save(); render(); }
+    if(n) toast('Claude te ha apuntado '+n+(n===1?' cosa.':' cosas.'));
+  }catch(e){}
+}
+function schedulePush(){ if(!tokenOk()) { if(localStorage.getItem('kaizen_connected')==='1') setStatus('expired'); return; } setStatus('saving'); clearTimeout(sync.timer); sync.timer = setTimeout(push,2500); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible'){ if(ui.date<today() && ui.tab==='hoy' && !ui.touched){} pull(); } else { clearTimeout(sync.timer); if(tokenOk() && sync.pulled && state.updatedAt>lastSynced()) push(); } });
+
+/* ===================== ARRANQUE ===================== */
+try{ const tk = JSON.parse(localStorage.getItem('kaizen_tok')||'null'); if(tk && tk.e>Date.now()){ sync.token = tk.t; sync.exp = tk.e; } }catch(e){}
+if(localStorage.getItem('kaizen_connected')==='1') sync.status = tokenOk() ? 'saving' : 'expired';
+render();
+if(tokenOk()) pull();
+setInterval(()=>{ if(ui.tab==='hoy' && !document.activeElement.matches('input,textarea,select')) render(); },60000);
+</script>
+</body>
+</html>
