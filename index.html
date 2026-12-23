@@ -146,7 +146,7 @@ pre.exp{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
-const VERSION = '2.0 · 22 dic 2026';
+const VERSION = '2.1 · 23 dic 2026';
 const CONFIG = {
   GOOGLE_CLIENT_ID: '1026048509007-u2sdbct8nc0h1b86ero9du5d4nmn6h8e.apps.googleusercontent.com',
   DRIVE_FILE: 'kaizen-dashboard-datos.json',
@@ -806,6 +806,7 @@ async function pull(manual){
 /* ===================== BUZÓN DE CLAUDE ===================== */
 // Claude deja en tu Drive archivos con lo que le dictas. La app los lee al sincronizar y aplica cada elemento una vez (por su id).
 // Por defecto las órdenes SUSTITUYEN (plan, agenda, reunión): reenviar algo corregido no lo duplica.
+const KNOWN = ['task','recurring','idea','action','plan','note','kaizen','meeting','agenda','day','project','log','goal','review','experiment'];
 function slotFor(d,dp,hint){
   const ok = hint==='r1' || hint==='r2';
   if(ok) return hint;
@@ -843,6 +844,17 @@ function applyInbox(it){
       if(it.project){ const p = upsertProj(it.project,it.projectName); setPath('days.'+d+'.blocks.'+it.block+'.proj',p.id); }
       if(it.block==='dept' && dp && CORE.includes(dp)) setPath('days.'+d+'.devDept',dp);
       return !!(text || it.project || dp); }
+    case 'note': {                                    // nota de cierre de un bloque, dictada a Claude
+      if(!['negocio','dept','personal'].includes(it.block)) return false;
+      const base = 'days.'+d+'.blocks.'+it.block+'.';
+      if(text){ const cur = (bl(d,it.block).note||'').trim(); setPath(base+'note', it.mode==='add' && cur ? cur+'\n'+text : text); }
+      if(it.project){ const p = upsertProj(it.project,it.projectName); setPath(base+'proj',p.id); }
+      if(it.done!==undefined && (bl(d,it.block).note||'').trim()) setPath(base+'done',!!it.done);
+      return !!(text || it.project || it.done!==undefined); }
+    case 'kaizen': {
+      if(it.good!==undefined) setPath('days.'+d+'.kaizen.good',textOf(it.good));
+      if(it.improve!==undefined) setPath('days.'+d+'.kaizen.improve',textOf(it.improve));
+      return it.good!==undefined || it.improve!==undefined; }
     case 'meeting': case 'agenda': {
       if(!dp) return false;
       const items = linesOf(it.items ?? it.agenda);
@@ -867,6 +879,7 @@ function applyInbox(it){
       if(it.mode!==undefined) setPath('days.'+d+'.mode',['libre','vacaciones'].includes(it.mode)?it.mode:'');
       if(it.reset) { if(state.days[d]) delete state.days[d].sched; }
       if(it.note!==undefined) setPath('days.'+d+'.dayNote',String(it.note));
+      if(it.prep!==undefined) setPath('days.'+d+'.prep',!!it.prep);
       if(it.blocks && typeof it.blocks==='object') for(const id in it.blocks){ if(!BLOCKS.some(b => b.id===id)) continue; const o = it.blocks[id];
         if(o===null || o==='reset'){ if(dayOf(d).sched) delete state.days[d].sched[id]; continue; }
         if(o==='off' || o.off){ setPath('days.'+d+'.sched.'+id,{off:true}); continue; }
@@ -911,12 +924,14 @@ async function pullInbox(){
       txt = txt.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'");
       const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if(a<0 || b<a) continue;
       let data; try{ data = JSON.parse(txt.slice(a,b+1)); }catch(e){ continue; }
-      state.applied.push('file:'+f.id); seen++;
+      let later = false;
       for(const it of (Array.isArray(data.items)?data.items:[])){
         if(!it || !it.id || state.applied.includes(String(it.id))) continue;
+        if(!KNOWN.includes(it.type)){ later = true; continue; }      // orden de una versión más nueva: se deja para cuando se actualice la app
         try{ if(applyInbox(it)) n++; }catch(e){}
         state.applied.push(String(it.id)); seen++;
       }
+      if(!later){ state.applied.push('file:'+f.id); seen++; }
     }
     if(seen){ save(); render(); }
     if(n) toast('Claude te ha apuntado '+n+(n===1?' cosa.':' cosas.'));
