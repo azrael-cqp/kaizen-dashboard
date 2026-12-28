@@ -231,7 +231,7 @@ pre.exp{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
-const VERSION = '3.0 · 26 dic 2026';
+const VERSION = '3.1 · 28 dic 2026';
 const NAME = 'Rafa';
 const CONFIG = {
   GOOGLE_CLIENT_ID: '1026048509007-u2sdbct8nc0h1b86ero9du5d4nmn6h8e.apps.googleusercontent.com',
@@ -602,7 +602,7 @@ function statusLine(d){
 function sideCard(d,doneN,total,showDial){
   const li = levelInfo(), mon = mondayOf(d), L = ['L','M','X','J','V'];
   const wk = weekDays(mon).map((x,i) => '<button class="'+(dayComplete(x)&&isWorkday(x)?'r ':'')+(isOff(x)?'o ':'')+(x===d?'t':'')+'" data-act="goto" data-d="'+x+'" title="'+h(longDate(x))+'">'+L[i]+'</button>').join('');
-  return '<div class="card side">'+(showDial?dial(d,doneN,total):'<div></div>')+'<div class="kv2"><div class="k"><b>'+streak()+'</b> días de racha</div>'
+  return '<div class="card side">'+(showDial?dial(d,doneN,total):'<div></div>')+'<div class="kv2"><div class="k"><b>'+streak()+'</b> '+(streak()===1?'día':'días')+' de racha</div>'
     +'<div><div class="k" style="font-size:13.5px">Nivel '+li.lvl+' <em>'+h(li.title)+'</em><span style="flex:1"></span>'+li.into+'/200</div><div class="bar"><i style="width:'+(li.into/2)+'%"></i></div></div>'
     +'<div class="week" aria-label="Semana">'+wk+'</div></div></div>';
 }
@@ -957,7 +957,7 @@ async function pull(manual){
 /* ===================== BUZÓN DE CLAUDE ===================== */
 // Claude deja en tu Drive archivos con lo que le dictas. La app los lee al sincronizar y aplica cada elemento una vez (por su id).
 // Por defecto las órdenes SUSTITUYEN (plan, agenda, reunión): reenviar algo corregido no lo duplica.
-const KNOWN = ['task','recurring','idea','action','plan','note','kaizen','meeting','agenda','day','project','log','goal','review','experiment'];
+const KNOWN = ['block','task','recurring','idea','action','plan','note','kaizen','meeting','agenda','day','project','log','goal','review','experiment'];
 function slotFor(d,dp,hint){
   const ok = hint==='r1' || hint==='r2';
   if(ok) return hint;
@@ -1002,6 +1002,21 @@ function applyInbox(it){
       if(it.project){ const p = upsertProj(it.project,it.projectName); setPath(base+'proj',p.id); }
       if(it.done!==undefined && (bl(d,it.block).note||'').trim()) setPath(base+'done',!!it.done);
       return !!(text || it.project || it.done!==undefined); }
+    case 'block': {                                   // Claude cierra o actualiza un bloque que Rafa le dicta: hecho, tiempo y nota
+      const id = it.block; if(!BLOCKS.some(b => b.id===id)) return false;
+      const base = 'days.'+d+'.blocks.'+id+'.'; let did = false;
+      let mins = it.mins!==undefined ? Number(it.mins) : (okTime(it.start) && okTime(it.end) ? minsBetween(it.start,it.end) : NaN);
+      if(isFinite(mins) && mins>=0){ const sec = Math.round(mins*60); setPath(base+'secs', it.mode==='add' ? (bl(d,id).secs||0)+sec : sec); if(state.timer && state.timer.date===d && state.timer.block===id) state.timer = null; did = true; }
+      if(text){ const cur = (bl(d,id).note||'').trim(); setPath(base+'note', it.mode==='add' && cur ? cur+'\n'+text : text); did = true; }
+      if(it.plan!==undefined){ setPath(base+'plan',textOf(it.plan)); did = true; }
+      if(it.project){ const p = upsertProj(it.project,it.projectName); setPath(base+'proj',p.id); did = true; }
+      if(it.broken!==undefined){ setPath(base+'broken',String(it.broken||'')); did = true; }
+      if(it.done!==undefined){ const v = !!it.done; did = true;
+        if(id==='tareas') setPath('days.'+d+'.prep',v);
+        else if(id==='r1' || id==='r2') setPath('days.'+d+'.meetings.'+id+'.held',v);
+        else if(['negocio','dept','personal'].includes(id)){ if(v && !(bl(d,id).note||'').trim()) setPath(base+'note','Hecho. Dictado a Claude.'); setPath(base+'done',v); }
+        else did = did && (isFinite(mins) || !!text); }
+      return did; }
     case 'kaizen': {
       if(it.good!==undefined) setPath('days.'+d+'.kaizen.good',textOf(it.good));
       if(it.improve!==undefined) setPath('days.'+d+'.kaizen.improve',textOf(it.improve));

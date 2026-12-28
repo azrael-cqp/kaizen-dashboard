@@ -1,9 +1,9 @@
-Kaizen 3.0 (26 dic 2026) · solo cambia el diseño; los datos y la sincronización son los mismos.
+Kaizen 3.1 (28 dic 2026) · diseño nuevo (3.0) y cierre de bloques dictado a Claude (3.1). Los datos y la sincronización son los mismos.
 
 Cómo actualizar en GitHub (repositorio kaizen-dashboard):
 1. Add file > Upload files.
 2. Arrastra los 6 archivos de esta carpeta: index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, icon-maskable.png.
 3. Commit changes. En uno o dos minutos está publicado.
-4. En el móvil y el ordenador, recarga la página. Abajo en Progreso debe poner "Versión 3.0 · 26 dic 2026".
+4. En el móvil y el ordenador, recarga la página. Abajo en Progreso debe poner "Versión 3.1 · 28 dic 2026".
 
 Para tenerla como app en el móvil: abre la página, menú del navegador > "Añadir a pantalla de inicio".
